@@ -30,7 +30,6 @@ export const EXPERIENCE: ExperienceEntry[] = [
     dates: "may 2026 – aug 2026",
     current: false,
     logo: DLR,
-    detail: "german aerospace center.",
   },
   {
     role: "hpc engineer",

@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 
-import { SiteHeader, MobileNav } from "@/components/porto/site-header";
+import { SiteHeader } from "@/components/porto/site-header";
 import { SiteFooter } from "@/components/porto/site-footer";
-import { PortoBackdrop } from "@/components/porto/backdrop";
 import { FirebaseAnalytics } from "@/components/firebase-analytics";
 
 const geist = Geist({
@@ -61,11 +60,9 @@ export default function RootLayout({
       </head>
       <body className="font-sans antialiased">
         <FirebaseAnalytics />
-        <PortoBackdrop />
         <div className="relative z-10">
-          <div className="mx-auto flex min-h-dvh max-w-2xl flex-col px-4 sm:px-6">
+          <div className="mx-auto flex min-h-dvh max-w-3xl flex-col px-5 sm:px-6">
             <SiteHeader />
-            <MobileNav />
             <main className="flex-1">{children}</main>
             <SiteFooter />
           </div>

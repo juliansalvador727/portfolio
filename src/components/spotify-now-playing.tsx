@@ -1,6 +1,7 @@
 "use client";
 
-import { Music2 } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Music2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 type NowPlaying = {
@@ -35,14 +36,14 @@ const CACHE_KEY = "spotify-now-playing";
 let memoryCache: NowPlaying | null = null;
 
 function isTrackData(
-  data: NowPlaying | null | undefined
+  data: NowPlaying | null | undefined,
 ): data is NowPlaying & { title: string } {
   return Boolean(
     data?.configured &&
-      data.title &&
-      (data.status === "playing" ||
-        data.status === "paused" ||
-        data.status === "recent")
+    data.title &&
+    (data.status === "playing" ||
+      data.status === "paused" ||
+      data.status === "recent"),
   );
 }
 
@@ -112,7 +113,7 @@ export function SpotifyNowPlaying() {
         const response = await fetch("/api/spotify/now-playing", {
           cache: "no-store",
         });
-        if (!response.ok) return;
+        if (!response.ok) throw new Error("Spotify request failed");
         const next = (await response.json()) as NowPlaying;
         if (!cancelled) {
           setData((previous) => {
@@ -157,9 +158,11 @@ export function SpotifyNowPlaying() {
   }, []);
 
   useEffect(() => {
+    if (!data?.isPlaying) return;
+    setNow(Date.now());
     const interval = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(interval);
-  }, []);
+  }, [data?.isPlaying]);
 
   const progress = useMemo(() => {
     if (!data?.durationMs || data.progressMs == null) {
@@ -176,25 +179,32 @@ export function SpotifyNowPlaying() {
     };
   }, [data, now]);
 
-  const isUnavailable =
-    !data ||
-    !data.configured ||
-    data.status === "idle" ||
-    data.status === "ad" ||
-    data.status === "error" ||
-    data.status === "rate_limited" ||
-    data.status === "spotify_request_failed" ||
-    data.status === "token_request_failed" ||
-    data.status === "token_missing" ||
-    data.status === "missing_config";
-
-  const showProgress = data?.status === "playing" || data?.status === "paused";
-
   if (!data) return null;
 
+  if (!isTrackData(data)) {
+    return (
+      <Link
+        href="/music"
+        className="group flex items-center gap-3 border-y py-4 text-sm text-muted-foreground transition-colors hover:text-cobalt"
+      >
+        <Music2 aria-hidden size={18} className="shrink-0 text-cobalt" />
+        <span className="flex-1">
+          {data.status === "idle"
+            ? "nothing playing right now"
+            : "listening history"}
+        </span>
+        <span className="inline-flex items-center gap-1.5 text-cobalt group-hover:underline">
+          music <ArrowRight aria-hidden size={14} />
+        </span>
+      </Link>
+    );
+  }
+
+  const showProgress = data.status === "playing" || data.status === "paused";
+
   const body = (
-    <div className="group flex items-center gap-3 rounded-md border border-border bg-card p-3 transition-colors hover:border-cobalt/40">
-      <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded bg-muted">
+    <div className="flex items-center gap-3 border-y py-4">
+      <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded bg-cobalt/10">
         {data.albumImageUrl ? (
           <div
             aria-hidden
@@ -209,18 +219,14 @@ export function SpotifyNowPlaying() {
       </div>
 
       <div className="min-w-0 flex-1">
-        {isUnavailable ? (
-          <p className="truncate text-sm text-muted-foreground">
-            nothing playing right now
-          </p>
-        ) : (
-          <>
-            <p className="truncate text-sm font-medium">{data.title}</p>
-            <p className="truncate text-xs text-muted-foreground">
-              {data.artists}
-            </p>
-          </>
-        )}
+        <p className="truncate text-sm font-medium group-hover:text-cobalt">
+          {data.title}
+        </p>
+        <p className="truncate text-xs text-muted-foreground">
+          {data.status === "recent" && "last played"}
+          {data.status === "recent" && data.artists && " · "}
+          {data.artists}
+        </p>
         {showProgress && (
           <div className="mt-1.5 flex items-center gap-2 font-mono text-[10px] text-muted-foreground">
             <span>{formatTime(progress.elapsed)}</span>
@@ -234,13 +240,13 @@ export function SpotifyNowPlaying() {
           </div>
         )}
       </div>
-
     </div>
   );
 
-  if (data?.songUrl && !isUnavailable) {
+  if (data.songUrl) {
     return (
       <a
+        className="group block"
         href={data.songUrl}
         target="_blank"
         rel="noopener noreferrer"
