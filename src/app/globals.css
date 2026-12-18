@@ -42,22 +42,22 @@ html {
 :root {
   --radius: 0.375rem;
 
-  --glaze: #eee7d6;
-  --cobalt: #2d4c9f;
+  --glaze: #faf9f5;
+  --cobalt: #2555c6;
   --cobalt-soft: #c9d2e8;
 
   --background: var(--glaze);
-  --foreground: #18264f;
+  --foreground: #192338;
   --card: #f3eee2;
-  --card-foreground: #18264f;
+  --card-foreground: #192338;
   --popover: #f3eee2;
-  --popover-foreground: #18264f;
+  --popover-foreground: #192338;
   --primary: var(--cobalt);
   --primary-foreground: #f3eee2;
   --secondary: #e6e0d0;
-  --secondary-foreground: #18264f;
+  --secondary-foreground: #192338;
   --muted: #e4ddcb;
-  --muted-foreground: #5a6484;
+  --muted-foreground: #596476;
   --accent: #e2ddd0;
   --accent-foreground: var(--cobalt);
   --destructive: #b42318;

@@ -1,75 +1,42 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const NAV = [
-  { label: "projects", href: "/projects" },
-  { label: "experience", href: "/experience" },
-  { label: "writing", href: "/writing" },
-  { label: "music", href: "/music" },
-];
+const NAV = ["experience", "projects", "writing", "music"];
 
 export function SiteHeader() {
   const pathname = usePathname();
 
   return (
-    <header className="flex items-center justify-between gap-4 py-6">
+    <header className="flex items-center justify-between gap-3 pt-7 pb-5 sm:pt-10">
       <Link
         href="/"
-        className="font-serif text-2xl leading-none tracking-tight text-foreground transition-colors hover:text-cobalt"
+        aria-label="Julian Salvador home"
+        className="-m-1 flex size-11 shrink-0 items-center justify-center rounded-sm focus-visible:outline-2 focus-visible:outline-cobalt"
       >
-        julian salvador
+        <Image
+          src="/julian-mark.svg"
+          alt=""
+          width={40}
+          height={36}
+          priority
+          className="w-8 motion-safe:transition-transform motion-safe:hover:-translate-y-0.5 sm:w-10"
+        />
       </Link>
-
-      <nav className="flex items-center gap-4 text-sm sm:gap-6">
-        {NAV.map((item) => {
-          const active =
-            pathname === item.href || pathname.startsWith(`${item.href}/`);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={active ? "page" : undefined}
-              className={`hidden transition-colors sm:inline ${
-                active
-                  ? "text-cobalt underline decoration-cobalt/40 underline-offset-[6px]"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {item.label}
-            </Link>
-          );
-        })}
+      <nav className="flex flex-wrap gap-x-2 min-[360px]:gap-x-3 text-xs min-[360px]:text-[13px] sm:gap-x-7 sm:text-sm">
+        {NAV.map((name) => (
+          <Link
+            key={name}
+            href={`/${name}`}
+            aria-current={pathname.split("/")[1] === name ? "page" : undefined}
+            className="py-2 transition-colors hover:text-cobalt aria-[current]:text-cobalt aria-[current]:underline underline-offset-6"
+          >
+            {name}
+          </Link>
+        ))}
       </nav>
     </header>
-  );
-}
-
-/** Nav row shown under the header on phones, where the inline links hide. */
-export function MobileNav() {
-  const pathname = usePathname();
-
-  return (
-    <nav className="-mt-2 mb-2 flex gap-4 overflow-x-auto text-sm sm:hidden">
-      {NAV.map((item) => {
-        const active =
-          pathname === item.href || pathname.startsWith(`${item.href}/`);
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            aria-current={active ? "page" : undefined}
-            className={
-              active
-                ? "text-cobalt underline decoration-cobalt/40 underline-offset-[6px]"
-                : "text-muted-foreground"
-            }
-          >
-            {item.label}
-          </Link>
-        );
-      })}
-    </nav>
   );
 }

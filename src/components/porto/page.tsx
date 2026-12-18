@@ -1,21 +1,27 @@
-/** Standard page heading: serif title, optional muted line, cobalt rule. */
+import { Landscape, type Scene } from "./landscape";
+
+const landscapes: Partial<Record<string, Scene>> = {
+  experience: "experience",
+  projects: "projects",
+  writing: "writing",
+  music: "music",
+};
+
 export function Page({
   title,
   description,
-  art,
   children,
 }: {
   title: string;
   description?: React.ReactNode;
-  /** Optional picture shown above the title. */
-  art?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const landscape = landscapes[title];
   return (
-    <div className="pt-8 sm:pt-12">
+    <div className="pt-3">
       <header className="mb-10">
-        {art && <div className="mb-8">{art}</div>}
-        <h1 className="font-serif text-5xl leading-none tracking-tight">
+        {landscape && <Landscape scene={landscape} />}
+        <h1 className="font-serif text-5xl sm:text-6xl leading-none tracking-tight">
           {title}
         </h1>
         {description && (
@@ -24,14 +30,5 @@ export function Page({
       </header>
       {children}
     </div>
-  );
-}
-
-/** Small uppercase mono label used above lists. */
-export function SectionLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <h2 className="mb-4 font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
-      {children}
-    </h2>
   );
 }
